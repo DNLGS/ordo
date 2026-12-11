@@ -28,7 +28,7 @@ Construir o Ordo — gestor de projetos pessoal em .NET 10 + Blazor + PostgreSQL
 Antes de cada fase, confirmar:
 
 - [ ] Camadas e direção de dependência respeitadas (teste de arquitetura verde) — Art. II
-- [ ] Toda regra nova tem teste — Art. III
+- [ ] Toda regra nova tem teste, escrito antes do código (TDD) — Art. III
 - [ ] Código em inglês, UI em pt-BR — Art. IV
 - [ ] Nenhum segredo commitado — Art. IV.5
 - [ ] `OwnerId` em toda raiz nova e filtro em toda consulta — Art. VI.1
@@ -103,6 +103,8 @@ flowchart LR
 Dentro das Fases 2 e 3 os módulos são em boa parte independentes (marcados `[P]` em TASKS.md).
 
 ## 6. Estratégia de testes
+
+**TDD** em Domain e Application: o teste falha antes de o código existir (CONSTITUTION III.6).
 
 | Camada | Tipo | Ferramenta | Cobertura exigida |
 |---|---|---|---|

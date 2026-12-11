@@ -24,6 +24,7 @@
 | D-013 | Arquitetura | DDD em camadas (Domain / Application / Infrastructure / Web) com padrão Repository | Decidida |
 | D-014 | Idioma | Código 100% em inglês; interface 100% em pt-BR | Decidida |
 | D-015 | Stack restante | .NET 10 LTS, ASP.NET Core, EF Core + Npgsql, Identity, xUnit, PostgreSQL 17 em Docker Compose (WSL), execução local | Decidida (.NET, PostgreSQL, local) / Aceita (resto) |
+| D-031 | TDD | Obrigatório (Red → Green → Refactor) em Domain e Application; Infrastructure testa antes quando houver comportamento; UI sem TDD | Decidida (usar TDD) / Proposta (alcance por camada) |
 
 ## Decisões propostas durante a escrita — revisar
 
@@ -58,3 +59,4 @@ Surgiram ao detalhar os documentos e não foram discutidas na entrevista. Valem 
 | Versão | Data | Mudança |
 |---|---|---|
 | 1.0.0 | 2026-12-11 | Versão inicial |
+| 1.1.0 | 2026-12-11 | Artigo III.6: TDD obrigatório em Domain e Application (D-031) |

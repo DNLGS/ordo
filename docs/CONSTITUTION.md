@@ -1,6 +1,6 @@
 # CONSTITUTION — Ordo
 
-> Versão 1.0.0 · 2026-12-11
+> Versão 1.1.0 · 2026-12-11
 > Princípios inegociáveis do projeto. Qualquer SPEC, PLAN, TASK ou código que contradiga este documento está errado — ou a Constitution precisa ser emendada antes (ver Governança).
 
 ---
@@ -33,6 +33,11 @@
 3. Bug corrigido = teste que reproduz o bug, escrito antes da correção.
 4. A suíte inteira (`dotnet test`) passa antes de cada commit na `main`.
 5. Um teste de arquitetura garante a regra de dependências do Artigo II.
+6. **TDD (Test-Driven Development)** é obrigatório para regras de negócio e casos de uso (`Domain` e `Application`), no ciclo **Red → Green → Refactor**:
+   - **Red**: escrever um teste que falha pelo motivo esperado;
+   - **Green**: escrever o mínimo de código para ele passar;
+   - **Refactor**: melhorar o código mantendo os testes verdes.
+   Nenhum código de regra é escrito antes do teste que o exige. Em `Infrastructure`, o teste de integração também vem antes quando houver comportamento a verificar (consultas, índices). Componentes Blazor são validados pelos critérios de aceitação, sem TDD.
 
 ## Artigo IV — Código
 

@@ -104,6 +104,7 @@ Entram na Fase 4. Cada item exige uma mini-spec com critérios de aceitação an
 | Tarefas agendadas | `BackgroundService` nativo do .NET |
 | Testes | xUnit + Testcontainers (PostgreSQL) |
 | Arquitetura | DDD em camadas + Repository + Unit of Work (D-013) |
+| Prática de desenvolvimento | TDD: Red → Green → Refactor (D-031) |
 
 ## Constraints técnicas
 

@@ -3,6 +3,7 @@
 > Versão 1.0 · 2026-12-11 · Deriva de [PLAN.md](PLAN.md)
 > Legenda: `[ ]` pendente · `[x]` concluída · **[P]** pode rodar em paralelo com as outras [P] do mesmo bloco · **Dep** = depende de.
 > Cada tarefa só é concluída quando cumpre a Definição de Pronto do [IMPLEMENT.md](IMPLEMENT.md).
+> **TDD**: onde a tarefa diz "+ testes", os testes são escritos **antes** do código (CONSTITUTION III.6).
 
 ---
 

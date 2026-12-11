@@ -102,6 +102,17 @@ await uow.SaveChangesAsync(ct);
 
 **Leituras** — consultas de tela (lista, busca, dashboard, calendário) podem usar métodos de consulta dedicados no repositório que retornam DTOs com `AsNoTracking`, sem carregar o agregado inteiro.
 
+**TDD** — a construção segue Red → Green → Refactor (CONSTITUTION III.6), de dentro para fora:
+
+| Passo | Camada | Teste escrito antes | Projeto de teste |
+|---|---|---|---|
+| 1 | Domain | Invariantes do agregado, sem mocks | `Ordo.Domain.Tests` |
+| 2 | Application | Caso de uso com fakes em memória | `Ordo.Application.Tests` |
+| 3 | Infrastructure | Integração com PostgreSQL (consultas, índices) | `Ordo.Infrastructure.Tests` |
+| 4 | Web | Sem TDD; critérios AC-* conferidos na tela | — |
+
+As interfaces (repositórios, `IUnitOfWorkFactory`, `ICurrentUser`, `TimeProvider`) são os pontos de substituição que permitem testar cada camada isolada.
+
 ## A5. Blazor
 
 - Blazor Web App com render mode **Interactive Server** global (D-004). Uso local, latência irrelevante.

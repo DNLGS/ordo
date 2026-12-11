@@ -115,8 +115,11 @@ dotnet watch --project src/Ordo.Web         # com hot reload
 
 1. **Escolher** a próxima tarefa `[ ]` em TASKS.md cujas dependências estão `[x]`.
 2. **Ler** os trechos do SPEC (critérios AC-* citados), DATA-MODEL e DESIGN que ela toca.
-3. **Teste primeiro (Domain/Application)**: escrever os testes das regras citadas e vê-los falhar.
-4. **Implementar** de dentro para fora: Domain → Application → Infrastructure (+ migração) → Web.
+3. **TDD**, uma regra por vez, em Domain e depois Application:
+   - **Red**: escrever o teste, rodar `dotnet test` e vê-lo falhar pelo motivo esperado;
+   - **Green**: escrever o mínimo de código para passar;
+   - **Refactor**: limpar mantendo tudo verde.
+4. **Completar** de dentro para fora: Infrastructure (teste de integração antes, quando houver consulta ou índice; + migração) → Web.
 5. **Migração** quando o modelo mudar:
    ```bash
    dotnet ef migrations add <NomeEmIngles> -p src/Ordo.Infrastructure -s src/Ordo.Web -o Persistence/Migrations
@@ -136,7 +139,7 @@ Se surgir dúvida de requisito durante a tarefa: **parar**, registrar em DECISIO
 Uma tarefa só é `[x]` quando:
 
 - [ ] Compila sem warnings (`TreatWarningsAsErrors`).
-- [ ] Toda regra de negócio nova tem teste e `dotnet test` passa inteiro.
+- [ ] Toda regra de negócio nova tem teste, escrito antes do código (TDD), e `dotnet test` passa inteiro.
 - [ ] Teste de arquitetura verde.
 - [ ] Consultas novas filtram por `OwnerId`.
 - [ ] Texto visível em pt-BR; código, logs e commits em inglês.
