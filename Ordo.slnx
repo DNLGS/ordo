@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ordo.Application/Ordo.Application.csproj" />
+    <Project Path="src/Ordo.Domain/Ordo.Domain.csproj" />
+    <Project Path="src/Ordo.Infrastructure/Ordo.Infrastructure.csproj" />
+    <Project Path="src/Ordo.Web/Ordo.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ordo.Application.Tests/Ordo.Application.Tests.csproj" />
+    <Project Path="tests/Ordo.Architecture.Tests/Ordo.Architecture.Tests.csproj" />
+    <Project Path="tests/Ordo.Domain.Tests/Ordo.Domain.Tests.csproj" />
+    <Project Path="tests/Ordo.Infrastructure.Tests/Ordo.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Ordo.Web.Tests/Ordo.Web.Tests.csproj" />
+  </Folder>
+</Solution>

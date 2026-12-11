@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: ordo-postgres
+    environment:
+      POSTGRES_DB: ordo
+      POSTGRES_USER: ordo
+      POSTGRES_PASSWORD: ${ORDO_DB_PASSWORD:?set ORDO_DB_PASSWORD in .env}
+    ports:
+      # 5433: the host already runs its own PostgreSQL on 5432
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - ordo-data:/var/lib/postgresql/data
+    restart: unless-stopped
+volumes:
+  ordo-data:

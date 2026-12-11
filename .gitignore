@@ -1,4 +1,62 @@
-pdfs/
+# Dependências
+**/node_modules/
+**/packages/
+**/.nuget/
+**/wwwroot/lib/
+
+# Build e arquivos gerados
+**/[Bb]in/
+**/[Oo]bj/
+**/publish/
+**/artifacts/
+**/TestResults/
+**/coverage/
+*.coverage
+coverage.*.xml
+*.dll
+*.exe
+*.pdb
+*.nupkg
+*.user
+*.suo
+
+# Segredos e variáveis de ambiente
 .env
-bin/
-obj/
+.env.*
+*.env
+!.env.example
+secrets.json
+appsettings.Local.json
+appsettings.*.Local.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+.claude/settings.local.json
+
+# Banco de dados local
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+*.dump
+*.sql.gz
+**/pgdata/
+
+# Uploads e mídia
+**/uploads/
+# course material, not part of the project
+pdfs/
+
+# Cache e logs
+.vs/
+.idea/
+**/.cache/
+**/[Ll]ogs/
+*.log
+*.tmp
+graphify-out/
