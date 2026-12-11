@@ -9,42 +9,43 @@
 
 ## Fase 0 — Fundação
 
-- [ ] **T001** Criar solução `Ordo.slnx` com `src/Ordo.Domain`, `src/Ordo.Application`, `src/Ordo.Infrastructure` (classlib) e `src/Ordo.Web` (Blazor Web App, Interactive Server global, auth Individual); projetos de teste `tests/Ordo.{Domain,Application,Infrastructure,Architecture}.Tests` (xUnit). Configurar referências conforme CONSTITUTION II.2.
+- [x] **T001** Criar solução `Ordo.slnx` com `src/Ordo.Domain`, `src/Ordo.Application`, `src/Ordo.Infrastructure` (classlib) e `src/Ordo.Web` (Blazor Web App, Interactive Server global, auth Individual); projetos de teste `tests/Ordo.{Domain,Application,Infrastructure,Architecture}.Tests` (xUnit). Configurar referências conforme CONSTITUTION II.2.
   - Pronto: `dotnet build` verde.
-- [ ] **T002** [P] `Directory.Build.props` na raiz: `Nullable=enable`, `TreatWarningsAsErrors=true`, `ImplicitUsings=enable`. Dep: T001.
-- [ ] **T003** [P] `docker-compose.yml` com `postgres:17`, volume nomeado `ordo-data`, porta `127.0.0.1:5432:5432`. Dep: —.
+- [x] **T002** [P] `Directory.Build.props` na raiz: `Nullable=enable`, `TreatWarningsAsErrors=true`, `ImplicitUsings=enable`. Dep: T001.
+- [x] **T003** [P] `docker-compose.yml` com `postgres:17`, volume nomeado `ordo-data`, porta `127.0.0.1:5433:5432`. Dep: —.
   - Pronto: `docker compose up -d` e `pg_isready` OK.
-- [ ] **T004** Trocar o provedor do template (SQLite) por Npgsql; mover o `DbContext` para `Ordo.Infrastructure/Persistence/OrdoDbContext : IdentityDbContext<IdentityUser>`; usar `AddDbContextFactory`; connection string via user-secrets; Kestrel em `http://localhost:5080`. Dep: T001, T003.
+- [x] **T004** Trocar o provedor do template (SQLite) por Npgsql; mover o `DbContext` para `Ordo.Infrastructure/Persistence/OrdoDbContext : IdentityDbContext<IdentityUser>`; usar `AddDbContextFactory`; connection string via user-secrets; Kestrel em `http://localhost:5080`. Dep: T001, T003.
   - Pronto: migração inicial do Identity aplicada no PostgreSQL.
-- [ ] **T005** [P] Instalar MudBlazor; tema com os tokens do DESIGN B2; `MainLayout` com barra superior e barra lateral (B3) vazias; textos em pt-BR. Dep: T001.
-- [ ] **T006** [P] Teste de arquitetura: Domain não referencia Application/Infrastructure/Web nem EF Core/ASP.NET; Application referencia só Domain. Dep: T001.
+- [x] **T005** [P] Instalar MudBlazor; tema com os tokens do DESIGN B2; `MainLayout` com barra superior e barra lateral (B3) vazias; textos em pt-BR. Dep: T001.
+- [x] **T006** [P] Teste de arquitetura: Domain não referencia Application/Infrastructure/Web nem EF Core/ASP.NET; Application referencia só Domain. Dep: T001.
+- [x] **T007** Rota `/health` anônima (200) e teste de smoke em `tests/Ordo.Web.Tests`. Dep: T004.
 
 ## Fase 1 — Núcleo usável (hoje)
 
 ### Autenticação
-- [ ] **T010** Configurar Identity com cookie e política de fallback `RequireAuthenticatedUser`; login/logout funcionando. Dep: T004.
-- [ ] **T011** Regra "registro só se não existe usuário" (D-024): bloquear página e endpoint de registro quando `AspNetUsers` não estiver vazia; redirecionar `/` para registro quando estiver vazia. Teste de integração. Dep: T010. → AC-AUTH-01, 02, 03
-- [ ] **T012** [P] Traduzir para pt-BR as páginas de conta usadas (login, registro, logout); remover páginas não usadas do template (2FA, e-mail externo etc.). Dep: T010.
+- [x] **T010** Configurar Identity com cookie e política de fallback `RequireAuthenticatedUser`; login/logout funcionando. Dep: T004.
+- [x] **T011** Regra "registro só se não existe usuário" (D-024): bloquear página e endpoint de registro quando `AspNetUsers` não estiver vazia; redirecionar `/` para registro quando estiver vazia. Teste de integração. Dep: T010. → AC-AUTH-01, 02, 03
+- [x] **T012** [P] Traduzir para pt-BR as páginas de conta usadas (login, registro, logout); remover páginas não usadas do template (2FA, e-mail externo etc.). Dep: T010.
 
 ### Projetos
-- [ ] **T013** Domain: `Project` (Create, Rename, ChangeDescription, Archive, Unarchive) + `IProjectRepository` + testes das invariantes (DATA-MODEL §5). Dep: T001.
-- [ ] **T014** Infrastructure: configuração EF, `ProjectRepository`, `UnitOfWork`/`UnitOfWorkFactory`, migração `AddProjects`. Teste de integração do filtro por dono. Dep: T004, T013.
-- [ ] **T015** Application: `ICurrentUser`, `ProjectService` (Create, Update, Archive, Unarchive, ListActive, ListArchived) + DTOs + testes com fakes. Dep: T013.
-- [ ] **T016** Web: projetos na barra lateral, diálogo criar/editar, arquivar com confirmação, página "Arquivados" com desarquivar. Implementar `CurrentUser`. Dep: T014, T015, T005. → AC-PRJ-01, 02, 03
+- [x] **T013** Domain: `Project` (Create, Rename, ChangeDescription, Archive, Unarchive) + `IProjectRepository` + testes das invariantes (DATA-MODEL §5). Dep: T001.
+- [x] **T014** Infrastructure: configuração EF, `ProjectRepository`, `UnitOfWork`/`UnitOfWorkFactory`, migração `AddProjects`. Teste de integração do filtro por dono. Dep: T004, T013.
+- [x] **T015** Application: `ICurrentUser`, `ProjectService` (Create, Update, Archive, Unarchive, ListActive, ListArchived) + DTOs + testes com fakes. Dep: T013.
+- [x] **T016** Web: projetos na barra lateral, diálogo criar/editar, arquivar com confirmação, página "Arquivados" com desarquivar. Implementar `CurrentUser`. Dep: T014, T015, T005. → AC-PRJ-01, 02, 03
 
 ### Tarefas
-- [ ] **T017** Domain: `TaskItem` com `TaskStatus`, `TaskPriority`, `DueDate`, `Position`; métodos Create, Rename, ChangeDescription, SetDueDate, SetPriority, MoveTo(status, position, now); regra `CompletedAt` + testes. Dep: T013.
-- [ ] **T018** Infrastructure: configuração EF, `TaskItemRepository` (inclui reordenação da coluna), migração `AddTasks`, índices. Dep: T014, T017.
-- [ ] **T019** Application: `TaskService` (Create, Update, Move, Delete, ListByProject, ListDueTodayAndOverdue) com bloqueio em projeto arquivado + testes. Dep: T015, T017.
-- [ ] **T020** Web: painel lateral da tarefa (criar/editar título, descrição, status, prioridade, prazo) e exclusão com confirmação. Dep: T018, T019, T016. → AC-TSK-01, 02, 03, 04
+- [x] **T017** Domain: `TaskItem` com `TaskStatus`, `TaskPriority`, `DueDate`, `Position`; métodos Create, Rename, ChangeDescription, SetDueDate, SetPriority, MoveTo(status, position, now); regra `CompletedAt` + testes. Dep: T013.
+- [x] **T018** Infrastructure: configuração EF, `TaskItemRepository` (inclui reordenação da coluna), migração `AddTasks`, índices. Dep: T014, T017.
+- [x] **T019** Application: `TaskService` (Create, Update, Move, Delete, ListByProject, ListDueTodayAndOverdue) com bloqueio em projeto arquivado + testes. Dep: T015, T017.
+- [x] **T020** Web: painel lateral da tarefa (criar/editar título, descrição, status, prioridade, prazo) e exclusão com confirmação. Dep: T018, T019, T016. → AC-TSK-01, 02, 03, 04
 
 ### Visualizações
-- [ ] **T021** [P] Web: Kanban com `MudDropContainer` (3 colunas), arrastar entre colunas e reordenar, persistência; menu "Mover para…" no cartão; guardar `LastOpenedProjectId`. Dep: T020. → AC-VIEW-01, 02, 03
-- [ ] **T022** [P] Web: visualização em lista (`MudTable`) com ordenação por prazo e prioridade e destaque de atrasadas; alternância Kanban/Lista. Dep: T020. → AC-VIEW-04
-- [ ] **T023** [P] Web: tela inicial com "Atrasadas" e "Hoje" (projetos ativos) + atalho para o último Kanban. Dep: T020. → AC-HOME-01
+- [x] **T021** [P] Web: Kanban com `MudDropContainer` (3 colunas), arrastar entre colunas e reordenar, persistência; menu "Mover para…" no cartão; guardar `LastOpenedProjectId`. Dep: T020. → AC-VIEW-01, 02, 03
+- [x] **T022** [P] Web: visualização em lista (`MudTable`) com ordenação por prazo e prioridade e destaque de atrasadas; alternância Kanban/Lista. Dep: T020. → AC-VIEW-04
+- [x] **T023** [P] Web: tela inicial com "Atrasadas" e "Hoje" (projetos ativos) + atalho para o último Kanban. Dep: T020. → AC-HOME-01
 
 ### Aceite
-- [ ] **T024** Executar todos os critérios Fase 1 + Globais do SPEC; `dotnet test` verde; reiniciar app e container e conferir persistência. Registrar resultado no fim deste arquivo. Dep: T021, T022, T023. → AC-GLB-01..04
+- [x] **T024** Executar todos os critérios Fase 1 + Globais do SPEC; `dotnet test` verde; reiniciar app e container e conferir persistência. Registrar resultado no fim deste arquivo. Dep: T021, T022, T023. → AC-GLB-01..04
 
 ## Fase 2 — Detalhamento de tarefas
 
@@ -93,6 +94,6 @@ Antes de cada tarefa: escrever a mini-spec no SPEC e quebrar em subtarefas aqui.
 
 | Fase | Data | Resultado | Observações |
 |---|---|---|---|
-| 1 | | | |
+| 1 | 2026-12-11 | Aprovada | `dotnet test`: 40 testes. Critérios conferidos no Edge com banco descartável; dados persistem após reiniciar o container. AC-TSK-03 conferido só por teste automatizado |
 | 2 | | | |
 | 3 | | | |

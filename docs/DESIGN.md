@@ -66,7 +66,8 @@ Ordo.slnx
 └─ tests/
    ├─ Ordo.Domain.Tests/
    ├─ Ordo.Application.Tests/     # fakes em memória
-   ├─ Ordo.Infrastructure.Tests/  # Testcontainers PostgreSQL
+   ├─ Ordo.Infrastructure.Tests/  # PostgreSQL do Docker Compose (D-033)
+   ├─ Ordo.Web.Tests/             # /health e controle de acesso
    └─ Ordo.Architecture.Tests/    # regra de dependências entre camadas
 ```
 
@@ -98,7 +99,7 @@ await uow.SaveChangesAsync(ct);
 
 **Tempo** — `TimeProvider` (nativo do .NET) injetado na Application; o Domain recebe instantes como parâmetro. Testes usam `FakeTimeProvider`.
 
-**Usuário atual** — `ICurrentUser { string Id }` definido na Application, implementado na Web a partir do `AuthenticationStateProvider`. Todo repositório recebe `ownerId` e filtra por ele.
+**Usuário atual** — `ICurrentUser { Task<string> GetIdAsync() }` definido na Application, implementado na Web a partir do `AuthenticationStateProvider`. Todo repositório recebe `ownerId` e filtra por ele.
 
 **Leituras** — consultas de tela (lista, busca, dashboard, calendário) podem usar métodos de consulta dedicados no repositório que retornam DTOs com `AsNoTracking`, sem carregar o agregado inteiro.
 

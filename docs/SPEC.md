@@ -78,33 +78,27 @@ Entram na Fase 4. Cada item exige uma mini-spec com critérios de aceitação an
 
 ## Módulos
 
-| Módulo | Responsabilidade | Regras principais |
-|---|---|---|
-| **Autenticação** | Login/logout e registro do único usuário | Registro só é permitido enquanto não existe nenhum usuário (D-024). Todas as páginas exigem login. |
-| **Projetos** | Criar, editar, arquivar e desarquivar projetos | Nome obrigatório (até 100 caracteres). Projeto arquivado é somente leitura; projetos não são excluídos (D-020). |
-| **Tarefas** | Tarefas com título, descrição, status, prazo, prioridade, checklist, comentários, anexos e etiquetas | Título obrigatório (até 200). Ao entrar em "Feito" registra data de conclusão; ao sair, limpa. Excluir exige confirmação. |
-| **Visualizações** | Kanban (arrastar e soltar), lista/tabela, calendário | Arrastar no Kanban altera status e ordem e persiste. Mover também por menu (acessibilidade). |
-| **Sprints** | Planejar, iniciar e encerrar sprints por projeto | Fim ≥ início. No máximo uma sprint ativa por projeto. Ao encerrar, tarefas não concluídas voltam ao backlog (D-021). |
-| **Horas** | Registrar tempo por tarefa (cronômetro e lançamento manual) | No máximo um cronômetro rodando; iniciar outro para o anterior (D-022). Duração > 0. |
-| **Busca e filtros** | Busca textual e filtros combináveis | Busca em título e descrição, em todos os projetos ativos. Filtros: status, prioridade, etiqueta, prazo, projeto. |
-| **Dashboard/Relatórios** | Visão geral e tela inicial | Contagem por status, atrasadas, vencendo hoje, horas da semana, progresso da sprint ativa. |
-| **Notificações** | Resumo diário por e-mail | Um e-mail por dia no horário configurado com tarefas atrasadas, de hoje e de amanhã; nada é enviado se a lista estiver vazia; nunca duas vezes no mesmo dia (D-023). |
+- **Módulo 1: Autenticação** - Login/logout e registro do único usuário. Regras: Registro só é permitido enquanto não existe nenhum usuário (D-024). Todas as páginas exigem login.
+- **Módulo 2: Projetos** - Criar, editar, arquivar e desarquivar projetos. Regras: Nome obrigatório (até 100 caracteres). Projeto arquivado é somente leitura; projetos não são excluídos (D-020).
+- **Módulo 3: Tarefas** - Tarefas com título, descrição, status, prazo, prioridade, checklist, comentários, anexos e etiquetas. Regras: Título obrigatório (até 200). Ao entrar em "Feito" registra data de conclusão; ao sair, limpa. Excluir exige confirmação.
+- **Módulo 4: Visualizações** - Kanban (arrastar e soltar), lista/tabela, calendário. Regras: Arrastar no Kanban altera status e ordem e persiste. Mover também por menu (acessibilidade).
+- **Módulo 5: Sprints** - Planejar, iniciar e encerrar sprints por projeto. Regras: Fim ≥ início. No máximo uma sprint ativa por projeto. Ao encerrar, tarefas não concluídas voltam ao backlog (D-021).
+- **Módulo 6: Horas** - Registrar tempo por tarefa (cronômetro e lançamento manual). Regras: No máximo um cronômetro rodando; iniciar outro para o anterior (D-022). Duração > 0.
+- **Módulo 7: Busca e filtros** - Busca textual e filtros combináveis. Regras: Busca em título e descrição, em todos os projetos ativos. Filtros: status, prioridade, etiqueta, prazo, projeto.
+- **Módulo 8: Dashboard/Relatórios** - Visão geral e tela inicial. Regras: Contagem por status, atrasadas, vencendo hoje, horas da semana, progresso da sprint ativa.
+- **Módulo 9: Notificações** - Resumo diário por e-mail. Regras: Um e-mail por dia no horário configurado com tarefas atrasadas, de hoje e de amanhã; nada é enviado se a lista estiver vazia; nunca duas vezes no mesmo dia (D-023).
 
 ## Stack
 
-| Camada | Tecnologia |
-|---|---|
-| Runtime | .NET 10 (LTS) |
-| Interface | Blazor Web App, render mode Interactive Server, MudBlazor (D-004) |
-| Backend | ASP.NET Core, Application services em C# |
-| Persistência | EF Core + Npgsql (PostgreSQL) |
-| Banco | PostgreSQL 17 em Docker Compose (WSL) |
-| Autenticação | ASP.NET Core Identity (cookie) |
-| E-mail | MailKit via SMTP do Gmail com senha de app (D-006) |
-| Tarefas agendadas | `BackgroundService` nativo do .NET |
-| Testes | xUnit + Testcontainers (PostgreSQL) |
-| Arquitetura | DDD em camadas + Repository + Unit of Work (D-013) |
-| Prática de desenvolvimento | TDD: Red → Green → Refactor (D-031) |
+- **Frontend**: Blazor Web App (.NET 10), render mode Interactive Server, MudBlazor (D-004)
+- **Backend**: ASP.NET Core (.NET 10 LTS), Application services em C#
+- **Database**: PostgreSQL 17 em Docker Compose (WSL), porta local 5433 (D-032); EF Core + Npgsql
+- **Autenticação**: ASP.NET Core Identity (cookie)
+- **E-mail**: MailKit via SMTP do Gmail com senha de app (D-006)
+- **Tarefas agendadas**: `BackgroundService` nativo do .NET
+- **Testes**: xUnit; integração contra o PostgreSQL do Docker Compose (D-033)
+- **Arquitetura**: DDD em camadas + Repository + Unit of Work (D-013)
+- **Prática de desenvolvimento**: TDD: Red → Green → Refactor (D-031)
 
 ## Constraints técnicas
 
@@ -126,58 +120,50 @@ Entram na Fase 4. Cada item exige uma mini-spec com critérios de aceitação an
 
 ### Fase 1 — núcleo
 
-| ID | Critério |
-|---|---|
-| AC-AUTH-01 | Dado um banco sem usuários, quando acesso o sistema, então sou levado ao registro e crio minha conta. |
-| AC-AUTH-02 | Dado que já existe um usuário, quando acesso a página de registro, então ela não está disponível. |
-| AC-AUTH-03 | Dado que não estou logado, quando acesso qualquer página, então sou redirecionado ao login. |
-| AC-PRJ-01 | Quando crio um projeto com nome, então ele aparece na barra lateral. Com nome vazio ou acima de 100 caracteres, vejo uma mensagem de erro e nada é salvo. |
-| AC-PRJ-02 | Quando edito nome e descrição de um projeto, então as alterações persistem após recarregar a página. |
-| AC-PRJ-03 | Quando arquivo um projeto, então ele sai da lista de ativos, aparece em "Arquivados" e suas tarefas ficam somente leitura. Ao desarquivar, volta ao normal. |
-| AC-TSK-01 | Quando crio uma tarefa com título em um projeto, então ela nasce com status "A fazer" e prioridade "Média". Sem título, vejo erro. |
-| AC-TSK-02 | Quando edito título, descrição, prazo e prioridade, então as alterações persistem. |
-| AC-TSK-03 | Quando movo uma tarefa para "Feito", então a data de conclusão é registrada; quando a tiro de "Feito", a data é limpa. |
-| AC-TSK-04 | Quando excluo uma tarefa, então o sistema pede confirmação; sem confirmar, nada é excluído. |
-| AC-VIEW-01 | Dado o Kanban de um projeto com três colunas, quando arrasto um cartão para outra coluna, então o status muda e continua igual após recarregar (F5). |
-| AC-VIEW-02 | Quando reordeno cartões dentro de uma coluna, então a ordem persiste após recarregar. |
-| AC-VIEW-03 | Quando uso o menu "Mover para…" do cartão pelo teclado, então o status muda como no arrastar. |
-| AC-VIEW-04 | Na visualização em lista, posso ordenar por prazo e por prioridade; tarefas atrasadas aparecem destacadas. |
-| AC-HOME-01 | Quando faço login, então a tela inicial mostra as tarefas atrasadas e as que vencem hoje, de todos os projetos ativos. |
+- [ ] **AC-AUTH-01**: Dado um banco sem usuários, quando acesso o sistema, então sou levado ao registro e crio minha conta.
+- [ ] **AC-AUTH-02**: Dado que já existe um usuário, quando acesso a página de registro, então ela não está disponível.
+- [ ] **AC-AUTH-03**: Dado que não estou logado, quando acesso qualquer página, então sou redirecionado ao login.
+- [ ] **AC-PRJ-01**: Quando crio um projeto com nome, então ele aparece na barra lateral. Com nome vazio ou acima de 100 caracteres, vejo uma mensagem de erro e nada é salvo.
+- [ ] **AC-PRJ-02**: Quando edito nome e descrição de um projeto, então as alterações persistem após recarregar a página.
+- [ ] **AC-PRJ-03**: Quando arquivo um projeto, então ele sai da lista de ativos, aparece em "Arquivados" e suas tarefas ficam somente leitura. Ao desarquivar, volta ao normal.
+- [ ] **AC-TSK-01**: Quando crio uma tarefa com título em um projeto, então ela nasce com status "A fazer" e prioridade "Média". Sem título, vejo erro.
+- [ ] **AC-TSK-02**: Quando edito título, descrição, prazo e prioridade, então as alterações persistem.
+- [ ] **AC-TSK-03**: Quando movo uma tarefa para "Feito", então a data de conclusão é registrada; quando a tiro de "Feito", a data é limpa.
+- [ ] **AC-TSK-04**: Quando excluo uma tarefa, então o sistema pede confirmação; sem confirmar, nada é excluído.
+- [ ] **AC-VIEW-01**: Dado o Kanban de um projeto com três colunas, quando arrasto um cartão para outra coluna, então o status muda e continua igual após recarregar (F5).
+- [ ] **AC-VIEW-02**: Quando reordeno cartões dentro de uma coluna, então a ordem persiste após recarregar.
+- [ ] **AC-VIEW-03**: Quando uso o menu "Mover para…" do cartão pelo teclado, então o status muda como no arrastar.
+- [ ] **AC-VIEW-04**: Na visualização em lista, posso ordenar por prazo e por prioridade; tarefas atrasadas aparecem destacadas.
+- [ ] **AC-HOME-01**: Quando faço login, então a tela inicial mostra as tarefas atrasadas e as que vencem hoje, de todos os projetos ativos.
 
 ### Fase 2 — detalhamento
 
-| ID | Critério |
-|---|---|
-| AC-CHK-01 | Quando adiciono, marco e removo itens do checklist, então o cartão mostra o progresso (ex.: "2/5"). |
-| AC-COM-01 | Quando adiciono um comentário, então ele aparece com data e hora; posso editá-lo e excluí-lo (com confirmação). |
-| AC-TAG-01 | Quando crio uma etiqueta com nome e cor, então posso aplicá-la a várias tarefas. Nome duplicado (ignorando maiúsculas) é rejeitado. |
-| AC-ATT-01 | Quando envio um arquivo de até 10 MB, então ele aparece na tarefa e o download devolve o arquivo idêntico. |
-| AC-ATT-02 | Quando envio um arquivo acima de 10 MB, então vejo uma mensagem de erro e nada é salvo. |
-| AC-ATT-03 | Quando excluo um anexo, então o sistema pede confirmação. |
-| AC-SRC-01 | Quando busco um texto, então vejo as tarefas cujo título ou descrição o contém, de todos os projetos ativos. |
-| AC-SRC-02 | Quando combino filtros (status, prioridade, etiqueta, prazo: atrasadas/hoje/esta semana, projeto), então o resultado respeita todos ao mesmo tempo. |
-| AC-CAL-01 | No calendário mensal, cada tarefa com prazo aparece no seu dia; clicar abre a tarefa; posso navegar entre meses. |
+- [ ] **AC-CHK-01**: Quando adiciono, marco e removo itens do checklist, então o cartão mostra o progresso (ex.: "2/5").
+- [ ] **AC-COM-01**: Quando adiciono um comentário, então ele aparece com data e hora; posso editá-lo e excluí-lo (com confirmação).
+- [ ] **AC-TAG-01**: Quando crio uma etiqueta com nome e cor, então posso aplicá-la a várias tarefas. Nome duplicado (ignorando maiúsculas) é rejeitado.
+- [ ] **AC-ATT-01**: Quando envio um arquivo de até 10 MB, então ele aparece na tarefa e o download devolve o arquivo idêntico.
+- [ ] **AC-ATT-02**: Quando envio um arquivo acima de 10 MB, então vejo uma mensagem de erro e nada é salvo.
+- [ ] **AC-ATT-03**: Quando excluo um anexo, então o sistema pede confirmação.
+- [ ] **AC-SRC-01**: Quando busco um texto, então vejo as tarefas cujo título ou descrição o contém, de todos os projetos ativos.
+- [ ] **AC-SRC-02**: Quando combino filtros (status, prioridade, etiqueta, prazo: atrasadas/hoje/esta semana, projeto), então o resultado respeita todos ao mesmo tempo.
+- [ ] **AC-CAL-01**: No calendário mensal, cada tarefa com prazo aparece no seu dia; clicar abre a tarefa; posso navegar entre meses.
 
 ### Fase 3 — gestão
 
-| ID | Critério |
-|---|---|
-| AC-SPR-01 | Quando crio uma sprint com nome, início e fim, então ela aparece no projeto. Com fim antes do início, vejo erro. |
-| AC-SPR-02 | Dado que um projeto já tem sprint ativa, quando tento iniciar outra, então vejo erro. |
-| AC-SPR-03 | Quando encerro uma sprint, então as tarefas não concluídas voltam ao backlog e a sprint mostra concluídas/total. |
-| AC-SPR-04 | O Kanban pode ser filtrado pela sprint ativa. |
-| AC-TIME-01 | Quando inicio o cronômetro em uma tarefa, então ele roda; se outro estava rodando, o anterior é encerrado automaticamente. |
-| AC-TIME-02 | Quando lanço horas manualmente, então a duração precisa ser maior que zero; vejo total de horas por tarefa e por projeto. |
-| AC-DASH-01 | O dashboard mostra: quantidade por status, atrasadas, vencendo hoje, horas registradas na semana e progresso da sprint ativa de cada projeto. |
-| AC-NOT-01 | Dado um e-mail configurado, quando chega o horário do resumo diário, então recebo um e-mail com tarefas atrasadas, de hoje e de amanhã que não estão em "Feito". Sem tarefas, nenhum e-mail é enviado. |
-| AC-NOT-02 | O resumo nunca é enviado duas vezes no mesmo dia, mesmo se o sistema reiniciar. |
-| AC-NOT-03 | Se o envio SMTP falhar, o erro é registrado em log, o sistema continua funcionando e tenta de novo no próximo ciclo. |
+- [ ] **AC-SPR-01**: Quando crio uma sprint com nome, início e fim, então ela aparece no projeto. Com fim antes do início, vejo erro.
+- [ ] **AC-SPR-02**: Dado que um projeto já tem sprint ativa, quando tento iniciar outra, então vejo erro.
+- [ ] **AC-SPR-03**: Quando encerro uma sprint, então as tarefas não concluídas voltam ao backlog e a sprint mostra concluídas/total.
+- [ ] **AC-SPR-04**: O Kanban pode ser filtrado pela sprint ativa.
+- [ ] **AC-TIME-01**: Quando inicio o cronômetro em uma tarefa, então ele roda; se outro estava rodando, o anterior é encerrado automaticamente.
+- [ ] **AC-TIME-02**: Quando lanço horas manualmente, então a duração precisa ser maior que zero; vejo total de horas por tarefa e por projeto.
+- [ ] **AC-DASH-01**: O dashboard mostra: quantidade por status, atrasadas, vencendo hoje, horas registradas na semana e progresso da sprint ativa de cada projeto.
+- [ ] **AC-NOT-01**: Dado um e-mail configurado, quando chega o horário do resumo diário, então recebo um e-mail com tarefas atrasadas, de hoje e de amanhã que não estão em "Feito". Sem tarefas, nenhum e-mail é enviado.
+- [ ] **AC-NOT-02**: O resumo nunca é enviado duas vezes no mesmo dia, mesmo se o sistema reiniciar.
+- [ ] **AC-NOT-03**: Se o envio SMTP falhar, o erro é registrado em log, o sistema continua funcionando e tenta de novo no próximo ciclo.
 
 ### Globais
 
-| ID | Critério |
-|---|---|
-| AC-GLB-01 | `dotnet test` passa sem falhas. |
-| AC-GLB-02 | Os dados persistem após reiniciar a aplicação e o container do PostgreSQL. |
-| AC-GLB-03 | Toda a interface está em português; todo o código está em inglês. |
-| AC-GLB-04 | Nenhuma ação destrutiva acontece sem confirmação. |
+- [ ] **AC-GLB-01**: `dotnet test` passa sem falhas.
+- [ ] **AC-GLB-02**: Os dados persistem após reiniciar a aplicação e o container do PostgreSQL.
+- [ ] **AC-GLB-03**: Toda a interface está em português; todo o código está em inglês.
+- [ ] **AC-GLB-04**: Nenhuma ação destrutiva acontece sem confirmação.

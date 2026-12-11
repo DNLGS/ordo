@@ -2,7 +2,7 @@
 
 > **Este projeto é um estudo de IA.** É um exercício de Spec Driven Development (SDD) com assistência de inteligência artificial.
 
-Ordo é a proposta de um gestor de projetos pessoal em .NET, Blazor e PostgreSQL. No momento o repositório contém apenas a especificação; ainda não há código.
+Ordo é um gestor de projetos pessoal em .NET, Blazor e PostgreSQL. A Fase 1 está implementada: login, projetos, tarefas, quadro Kanban, lista e tela inicial. Para rodar, siga o [CLAUDE.md](CLAUDE.md).
 
 ## Documentos
 

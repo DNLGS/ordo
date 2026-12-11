@@ -1,6 +1,6 @@
 # CONSTITUTION — Ordo
 
-> Versão 1.1.0 · 2026-12-11
+> Versão 1.1.1 · 2026-12-11
 > Princípios inegociáveis do projeto. Qualquer SPEC, PLAN, TASK ou código que contradiga este documento está errado — ou a Constitution precisa ser emendada antes (ver Governança).
 
 ---
@@ -29,7 +29,7 @@
 2. Por camada:
    - `Domain`: testes unitários puros, sem banco e sem mocks de framework.
    - `Application`: testes com repositórios/Unit of Work falsos em memória.
-   - `Infrastructure`: testes de integração contra PostgreSQL real (Testcontainers) para consultas não triviais (filtros, busca, índices únicos).
+   - `Infrastructure`: testes de integração contra PostgreSQL real (o do Docker Compose, D-033) para consultas não triviais (filtros, busca, índices únicos).
 3. Bug corrigido = teste que reproduz o bug, escrito antes da correção.
 4. A suíte inteira (`dotnet test`) passa antes de cada commit na `main`.
 5. Um teste de arquitetura garante a regra de dependências do Artigo II.

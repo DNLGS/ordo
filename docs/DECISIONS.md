@@ -47,6 +47,8 @@ Surgiram ao detalhar os documentos e não foram discutidas na entrevista. Valem 
 | D-028 | Calendário | Grade mensal própria, sem pacote extra | MudBlazor não tem componente de calendário |
 | D-029 | Busca | `ILIKE` em título e descrição, sem full-text | Suficiente para ~10 mil tarefas; revisar acima de ~100 mil |
 | D-030 | Testes de integração | Testcontainers com PostgreSQL real | Índices parciais e `ILIKE` são específicos do PostgreSQL |
+| D-032 | Porta do banco | PostgreSQL do Compose publicado em `127.0.0.1:5433`, porque a máquina já tem um PostgreSQL do Windows na 5432 | Proposta |
+| D-033 | Testes de integração (substitui D-030) | Banco temporário no PostgreSQL do Compose, sem Testcontainers: o Docker só existe dentro do WSL e os testes rodam no Windows | Proposta |
 
 ## Em aberto
 
@@ -60,3 +62,4 @@ Surgiram ao detalhar os documentos e não foram discutidas na entrevista. Valem 
 |---|---|---|
 | 1.0.0 | 2026-12-11 | Versão inicial |
 | 1.1.0 | 2026-12-11 | Artigo III.6: TDD obrigatório em Domain e Application (D-031) |
+| 1.1.1 | 2026-12-11 | Artigo III.2: integração usa o PostgreSQL do Compose em vez de Testcontainers (D-033) |

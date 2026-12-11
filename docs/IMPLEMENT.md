@@ -31,7 +31,7 @@ services:
       POSTGRES_USER: ordo
       POSTGRES_PASSWORD: ${ORDO_DB_PASSWORD:?defina ORDO_DB_PASSWORD no .env}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5433:5432"   # 5432 é usada por outro PostgreSQL (D-032)
     volumes:
       - ordo-data:/var/lib/postgresql/data
     restart: unless-stopped
@@ -83,7 +83,7 @@ dotnet add src/Ordo.Infrastructure package Microsoft.AspNetCore.Identity.EntityF
 dotnet add src/Ordo.Infrastructure package MailKit                 # Fase 3
 dotnet add src/Ordo.Web package MudBlazor
 dotnet add src/Ordo.Web package Microsoft.EntityFrameworkCore.Design
-dotnet add tests/Ordo.Infrastructure.Tests package Testcontainers.PostgreSql
+dotnet add tests/Ordo.Web.Tests package Microsoft.AspNetCore.Mvc.Testing
 dotnet add tests/Ordo.Application.Tests package Microsoft.Extensions.TimeProvider.Testing
 ```
 
@@ -94,7 +94,7 @@ Usar a versão estável mais recente compatível com .NET 10. Remover o pacote S
 ```bash
 cd src/Ordo.Web
 dotnet user-secrets init
-dotnet user-secrets set "ConnectionStrings:Ordo" "Host=localhost;Port=5432;Database=ordo;Username=ordo;Password=<senha>"
+dotnet user-secrets set "ConnectionStrings:Ordo" "Host=127.0.0.1;Port=5433;Database=ordo;Username=ordo;Password=<senha>"
 # Fase 3:
 dotnet user-secrets set "Smtp:Host" "smtp.gmail.com"
 dotnet user-secrets set "Smtp:Port" "587"
@@ -176,8 +176,8 @@ Uma tarefa por vez; revisar o diff antes do commit.
 
 | Sintoma | Causa provável | Solução |
 |---|---|---|
-| App no Windows não conecta em `localhost:5432` | Docker roda só dentro do WSL sem encaminhamento | Verificar `localhostForwarding=true` em `%UserProfile%\.wslconfig` e reiniciar com `wsl --shutdown`; ou rodar o `dotnet` dentro do WSL |
-| Testcontainers não encontra Docker | Testes rodando no Windows sem acesso ao daemon do WSL | Rodar `dotnet test` dentro do WSL ou expor o daemon via Docker Desktop |
+| App no Windows não conecta em `127.0.0.1:5433` | Docker roda só dentro do WSL sem encaminhamento | Verificar `localhostForwarding=true` em `%UserProfile%\.wslconfig` e reiniciar com `wsl --shutdown`; ou rodar o `dotnet` dentro do WSL |
+| Conexão recusada depois de um tempo parado | O WSL ocioso desligou o container | Manter um terminal WSL aberto |
 | Upload falha acima de ~500 KB | Limite padrão do `OpenReadStream` | Passar `maxAllowedSize: 10 * 1024 * 1024` |
 | E-mail não envia | Senha normal no lugar da senha de app / 2FA desligado | Gerar senha de app no Google e atualizar user-secrets |
 | Dados "somem" depois de editar em outra aba | `DbContext` reaproveitado no circuito | Garantir uso de `IUnitOfWorkFactory` (D-026) |

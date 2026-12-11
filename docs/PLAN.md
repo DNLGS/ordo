@@ -18,7 +18,7 @@ Construir o Ordo — gestor de projetos pessoal em .NET 10 + Blazor + PostgreSQL
 | Persistência | EF Core + Npgsql, PostgreSQL 17 (Docker Compose em WSL) |
 | Auth | ASP.NET Core Identity |
 | E-mail | MailKit + Gmail SMTP |
-| Testes | xUnit, Testcontainers |
+| Testes | xUnit, PostgreSQL do Docker Compose |
 | Plataforma | Windows + WSL, somente `localhost` |
 | Volume | ~50 projetos, ~10 mil tarefas |
 | Restrição principal | Fase 1 pronta hoje (2026-12-11) |
@@ -40,7 +40,7 @@ Antes de cada fase, confirmar:
 ### Fase 0 — Fundação (hoje)
 
 **Objetivo**: solução compilando, banco no ar, layout vazio com tema, testes rodando.
-**Entregas**: solução com 4 projetos + 4 de teste, `docker-compose.yml`, `Directory.Build.props`, tema MudBlazor e `MainLayout`, teste de arquitetura.
+**Entregas**: solução com 4 projetos + 5 de teste, `docker-compose.yml`, `Directory.Build.props`, tema MudBlazor e `MainLayout`, teste de arquitetura.
 **Saída**: `dotnet build` e `dotnet test` verdes; página abre em `http://localhost:5080`.
 **Tarefas**: T001–T006.
 
@@ -110,7 +110,7 @@ Dentro das Fases 2 e 3 os módulos são em boa parte independentes (marcados `[P
 |---|---|---|---|
 | Domain | Unitário | xUnit | Toda invariante do DATA-MODEL §5 |
 | Application | Unitário com fakes | xUnit + fakes em memória + `FakeTimeProvider` | Todo caso de uso: caminho feliz + regras (dono, arquivado, validação) |
-| Infrastructure | Integração | xUnit + Testcontainers PostgreSQL | Índices únicos, filtros de busca, consulta do resumo diário, migrações aplicam do zero |
+| Infrastructure | Integração | xUnit + PostgreSQL do Compose | Índices únicos, filtros de busca, consulta do resumo diário, migrações aplicam do zero |
 | Arquitetura | Estrutural | xUnit + reflexão sobre referências de assembly | Regra de dependências |
 | UI | Manual | Checklist de critérios de aceitação | Critérios AC-* da fase |
 
