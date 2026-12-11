@@ -1,0 +1,44 @@
+@inject ProjectService Projects
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        <MudTextField @bind-Value="_name" Label="Nome" MaxLength="100" AutoFocus="true" Immediate="true" />
+        <MudTextField @bind-Value="_description" Label="Descrição (opcional)" Lines="3" MaxLength="2000" Immediate="true" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">Cancelar</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SaveAsync" Disabled="_saving">Salvar</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private string? _name;
+    private string? _description;
+    private bool _saving;
+
+    [CascadingParameter]
+    private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>The project being edited; null creates a new one.</summary>
+    [Parameter]
+    public ProjectDto? Project { get; set; }
+
+    protected override void OnInitialized() => (_name, _description) = (Project?.Name, Project?.Description);
+
+    private async Task SaveAsync()
+    {
+        if (_saving) return;
+        _saving = true;
+        var id = Project?.Id ?? Guid.Empty;
+        var saved = await Snackbar.TryAsync(async () =>
+        {
+            if (Project is null)
+                id = (await Projects.CreateAsync(_name ?? "", _description)).Id;
+            else
+                await Projects.UpdateAsync(id, _name ?? "", _description);
+        });
+        _saving = false;
+        if (saved) Dialog.Close(DialogResult.Ok(id));
+    }
+}

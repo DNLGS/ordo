@@ -1,0 +1,35 @@
+@page "/archived"
+@inject ProjectService Projects
+@inject NavState Nav
+@inject ISnackbar Snackbar
+
+<PageTitle>Arquivados · Ordo</PageTitle>
+
+<h1 class="page-title">Projetos arquivados</h1>
+
+@if (_projects is { Count: 0 })
+{
+    <p class="text-secondary">Nenhum projeto arquivado.</p>
+}
+
+@foreach (var project in _projects ?? [])
+{
+    <div class="d-flex align-center gap-3 py-2 row-line">
+        <a href="@($"projects/{project.Id}")">@project.Name</a>
+        <MudSpacer />
+        <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => UnarchiveAsync(project.Id)">Desarquivar</MudButton>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<ProjectDto>? _projects;
+
+    protected override async Task OnInitializedAsync() => _projects = await Projects.ListAsync(archived: true);
+
+    private async Task UnarchiveAsync(Guid id)
+    {
+        if (!await Snackbar.TryAsync(() => Projects.UnarchiveAsync(id))) return;
+        _projects = await Projects.ListAsync(archived: true);
+        await Nav.NotifyProjectsChangedAsync();
+    }
+}

@@ -1,0 +1,67 @@
+@page "/Account/Login"
+@inject SignInManager<IdentityUser> SignIn
+@inject RegistrationGate Registration
+@inject NavigationManager Navigation
+
+<PageTitle>Entrar · Ordo</PageTitle>
+
+<h1>Entrar</h1>
+
+@if (_error is not null)
+{
+    <p class="account-error" role="alert">@_error</p>
+}
+
+<EditForm Model="Input" method="post" OnValidSubmit="SignInAsync" FormName="login">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="account-error" role="alert" />
+    <label for="email">E-mail</label>
+    <InputText id="email" @bind-Value="Input.Email" type="email" autocomplete="username" />
+    <label for="password">Senha</label>
+    <InputText id="password" @bind-Value="Input.Password" type="password" autocomplete="current-password" />
+    <label class="account-check"><InputCheckbox @bind-Value="Input.RememberMe" /> Continuar conectado</label>
+    <button type="submit">Entrar</button>
+</EditForm>
+
+@code {
+    private string? _error;
+
+    [SupplyParameterFromForm]
+    private LoginInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        if (await Registration.IsOpenAsync())
+            Navigation.NavigateTo("Account/Register");
+    }
+
+    private async Task SignInAsync()
+    {
+        var result = await SignIn.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
+        if (result.Succeeded)
+            Navigation.NavigateTo(IsLocal(ReturnUrl) ? ReturnUrl! : "/");
+        else
+            _error = result.IsLockedOut
+                ? "Muitas tentativas. Aguarde alguns minutos."
+                : "E-mail ou senha inválidos.";
+    }
+
+    // Prevents open redirects through ?returnUrl=
+    private static bool IsLocal(string? url) =>
+        url is ['/'] or ['/', not ('/' or '\\'), ..];
+
+    private sealed class LoginInput
+    {
+        [Required(ErrorMessage = "Informe o e-mail.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Informe a senha.")]
+        public string Password { get; set; } = "";
+
+        public bool RememberMe { get; set; }
+    }
+}

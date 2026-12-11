@@ -1,0 +1,88 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject ProjectService Projects
+@inject NavState Nav
+@inject NavigationManager Navigation
+@inject IDialogService Dialogs
+
+<MudThemeProvider Theme="OrdoTheme.Instance" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="0" Dense="true" Class="ordo-appbar">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" aria-label="Abrir ou fechar o menu"
+                       OnClick="() => _drawerOpen = !_drawerOpen" />
+        <MudText Typo="Typo.h6" Class="ml-2">Ordo</MudText>
+        <MudSpacer />
+        <AuthorizeView>
+            <MudText Typo="Typo.body2" Class="mr-3 d-none d-sm-block">@context.User.Identity?.Name</MudText>
+            <form action="Account/Logout" method="post">
+                <AntiforgeryToken />
+                <button type="submit" class="link-button">Sair</button>
+            </form>
+        </AuthorizeView>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawerOpen" Elevation="0" ClipMode="DrawerClipMode.Always" Breakpoint="Breakpoint.Md"
+               Variant="@DrawerVariant.Responsive">
+        <MudNavMenu>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Dashboard">Início</MudNavLink>
+            <MudText Typo="Typo.overline" Class="px-4 mt-4 d-block">Projetos</MudText>
+            @foreach (var project in _projects)
+            {
+                <MudNavLink @key="project.Id" Href="@($"projects/{project.Id}")" Icon="@Icons.Material.Outlined.Folder">@project.Name</MudNavLink>
+            }
+            <MudButton StartIcon="@Icons.Material.Filled.Add" Color="Color.Primary" Class="ml-2" OnClick="CreateAsync">Novo projeto</MudButton>
+            <MudDivider Class="my-3" />
+            <MudNavLink Href="archived" Icon="@Icons.Material.Outlined.Archive">Arquivados</MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent>
+        <div class="pa-4">
+            @Body
+        </div>
+    </MudMainContent>
+</MudLayout>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Ocorreu um erro inesperado.
+    <a href="." class="reload">Recarregar</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private bool _drawerOpen = true;
+    private IReadOnlyList<ProjectDto> _projects = [];
+
+    [CascadingParameter]
+    private Task<AuthenticationState> Authentication { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Nav.ProjectsChanged += ReloadAsync;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        // The layout also wraps the anonymous error pages.
+        if ((await Authentication).User.Identity?.IsAuthenticated != true) return;
+        _projects = await Projects.ListAsync(archived: false);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task CreateAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<ProjectDialog>("Novo projeto");
+        if ((await dialog.Result) is { Canceled: false, Data: Guid id })
+        {
+            await ReloadAsync();
+            Navigation.NavigateTo($"projects/{id}");
+        }
+    }
+
+    public void Dispose() => Nav.ProjectsChanged -= ReloadAsync;
+}

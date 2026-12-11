@@ -1,0 +1,167 @@
+@page "/projects/{Id:guid}"
+@inject ProjectService Projects
+@inject TaskService Tasks
+@inject NavState Nav
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+<PageTitle>@(_project?.Name ?? "Projeto") · Ordo</PageTitle>
+
+@if (_missing)
+{
+    <h1>Projeto não encontrado</h1>
+}
+else if (_project is null)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    <div class="d-flex flex-wrap align-center gap-2 mb-2">
+        <h1 class="page-title">@_project.Name</h1>
+        @if (_project.IsArchived)
+        {
+            <MudChip T="string" Size="Size.Small">Arquivado · somente leitura</MudChip>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="UnarchiveAsync">Desarquivar</MudButton>
+        }
+        else
+        {
+            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" aria-label="Editar projeto" OnClick="EditAsync" />
+            <MudIconButton Icon="@Icons.Material.Outlined.Archive" Size="Size.Small" aria-label="Arquivar projeto" OnClick="ArchiveAsync" />
+        }
+        <MudSpacer />
+        <MudButtonGroup Variant="Variant.Outlined" Size="Size.Small">
+            <MudButton Color="@(_list ? Color.Default : Color.Primary)" OnClick="() => _list = false">Quadro</MudButton>
+            <MudButton Color="@(_list ? Color.Primary : Color.Default)" OnClick="() => _list = true">Lista</MudButton>
+        </MudButtonGroup>
+        @if (!_project.IsArchived)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => _drawer!.Show(Id, null)">Nova tarefa</MudButton>
+        }
+    </div>
+    @if (_project.Description is not null)
+    {
+        <MudText Typo="Typo.body2" Class="mb-3 text-secondary">@_project.Description</MudText>
+    }
+
+    @if (_list)
+    {
+        <MudTable T="TaskDto" Items="_tasks" Hover="true" Dense="true" Elevation="0" OnRowClick="args => _drawer!.Show(Id, args.Item)">
+            <HeaderContent>
+                <MudTh>Título</MudTh>
+                <MudTh>Status</MudTh>
+                <MudTh><MudTableSortLabel T="TaskDto" SortBy="t => (int)t.Priority">Prioridade</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="TaskDto" SortBy="t => t.DueDate ?? DateOnly.MaxValue">Prazo</MudTableSortLabel></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Título"><button type="button" class="task-title">@context.Title</button></MudTd>
+                <MudTd DataLabel="Status">@Ui.Label(context.Status)</MudTd>
+                <MudTd DataLabel="Prioridade">@Ui.Label(context.Priority)</MudTd>
+                <MudTd DataLabel="Prazo">
+                    <span class="@(context.IsOverdue ? "overdue" : null)">@context.DueDate?.ToString("dd/MM/yyyy")@(context.IsOverdue ? " · Atrasada" : "")</span>
+                </MudTd>
+            </RowTemplate>
+            <NoRecordsContent>Nenhuma tarefa ainda.</NoRecordsContent>
+        </MudTable>
+    }
+    else
+    {
+        <MudDropContainer @key="_version" T="TaskDto" Items="_tasks" ItemsSelector="(task, zone) => task.Status.ToString() == zone"
+                          ItemDropped="DroppedAsync" ItemDisabled="_ => _project.IsArchived" Class="board">
+            <ChildContent>
+                @foreach (var status in Enum.GetValues<TaskItemStatus>())
+                {
+                    <section class="column" aria-label="@Ui.Label(status)">
+                        <h2>@Ui.Label(status) (@_tasks.Count(t => t.Status == status))</h2>
+                        <MudDropZone T="TaskDto" Identifier="@status.ToString()" AllowReorder="true" Class="column-zone" />
+                    </section>
+                }
+            </ChildContent>
+            <ItemRenderer>
+                <TaskCard Task="context" ReadOnly="_project.IsArchived" Index="IndexInColumn(context)"
+                          OnOpen="task => _drawer!.Show(Id, task)" OnMove="args => MoveAsync(args.Task, args.Status, args.Index)" />
+            </ItemRenderer>
+        </MudDropContainer>
+    }
+
+    <TaskDrawer @ref="_drawer" ReadOnly="_project.IsArchived" OnSaved="LoadAsync" />
+}
+
+@code {
+    private ProjectDto? _project;
+    private List<TaskDto> _tasks = [];
+    private TaskDrawer? _drawer;
+    private bool _missing;
+    private bool _list;
+    private int _version;
+    private Guid? _pendingTask;
+
+    [Parameter] public Guid Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "task")]
+    public Guid? TaskId { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        (_missing, _project, _pendingTask) = (false, null, TaskId);
+        _missing = !await Snackbar.TryAsync(LoadAsync);
+        if (_project is { IsArchived: false })
+            await Projects.MarkOpenedAsync(Id);
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_pendingTask is not { } id || _drawer is null) return;
+        _pendingTask = null;
+        if (_tasks.FirstOrDefault(t => t.Id == id) is { } task)
+            _drawer.Show(Id, task);
+    }
+
+    private async Task LoadAsync()
+    {
+        var project = await Projects.GetAsync(Id);
+        _tasks = [.. await Tasks.ListByProjectAsync(Id)];
+        _project = project;
+        // A new key rebuilds the drop container, which keeps its own copy of the order.
+        _version++;
+    }
+
+    private int IndexInColumn(TaskDto task) => _tasks.Where(t => t.Status == task.Status).ToList().FindIndex(t => t.Id == task.Id);
+
+    private Task DroppedAsync(MudItemDropInfo<TaskDto> drop) =>
+        MoveAsync(drop.Item!, Enum.Parse<TaskItemStatus>(drop.DropzoneIdentifier), drop.IndexInZone);
+
+    private async Task MoveAsync(TaskDto task, TaskItemStatus status, int? index)
+    {
+        await Snackbar.TryAsync(() => Tasks.MoveAsync(task.Id, status, index));
+        await LoadAsync();
+    }
+
+    private async Task EditAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<ProjectDialog>("Editar projeto",
+            new DialogParameters<ProjectDialog> { { d => d.Project, _project } });
+        if ((await dialog.Result) is { Canceled: false })
+        {
+            await LoadAsync();
+            await Nav.NotifyProjectsChangedAsync();
+        }
+    }
+
+    private async Task ArchiveAsync()
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync("Arquivar projeto",
+            $"Arquivar \"{_project!.Name}\"? As tarefas ficam somente leitura.", yesText: "Arquivar", cancelText: "Cancelar");
+        if (confirmed != true || !await Snackbar.TryAsync(() => Projects.ArchiveAsync(Id))) return;
+        await Nav.NotifyProjectsChangedAsync();
+        Navigation.NavigateTo("archived");
+    }
+
+    private async Task UnarchiveAsync()
+    {
+        if (!await Snackbar.TryAsync(() => Projects.UnarchiveAsync(Id))) return;
+        await LoadAsync();
+        await Nav.NotifyProjectsChangedAsync();
+    }
+}

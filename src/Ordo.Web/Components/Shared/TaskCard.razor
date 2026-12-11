@@ -1,0 +1,31 @@
+<div class="task-card @Ui.Css(Task.Priority)">
+    <div class="d-flex align-start">
+        <button type="button" class="task-title" @onclick="() => OnOpen.InvokeAsync(Task)">@Task.Title</button>
+        @if (!ReadOnly)
+        {
+            <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true" AriaLabel="@($"Mover {Task.Title}")">
+                @foreach (var status in Enum.GetValues<TaskItemStatus>().Where(s => s != Task.Status))
+                {
+                    <MudMenuItem OnClick="() => OnMove.InvokeAsync((Task, status, (int?)null))">Mover para @Ui.Label(status)</MudMenuItem>
+                }
+                <MudMenuItem OnClick="() => OnMove.InvokeAsync((Task, Task.Status, (int?)(Index - 1)))" Disabled="Index == 0">Subir</MudMenuItem>
+                <MudMenuItem OnClick="() => OnMove.InvokeAsync((Task, Task.Status, (int?)(Index + 1)))">Descer</MudMenuItem>
+            </MudMenu>
+        }
+    </div>
+    <div class="task-meta">
+        <span>@Ui.Label(Task.Priority)</span>
+        @if (Task.DueDate is { } due)
+        {
+            <span class="@(Task.IsOverdue ? "overdue" : null)">@(Task.IsOverdue ? "Atrasada · " : "")@due.ToString("dd/MM")</span>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public TaskDto Task { get; set; } = default!;
+    [Parameter] public int Index { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public EventCallback<TaskDto> OnOpen { get; set; }
+    [Parameter] public EventCallback<(TaskDto Task, TaskItemStatus Status, int? Index)> OnMove { get; set; }
+}

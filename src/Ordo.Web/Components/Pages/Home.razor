@@ -1,0 +1,52 @@
+@page "/"
+@inject ProjectService Projects
+@inject TaskService Tasks
+
+<PageTitle>Início · Ordo</PageTitle>
+
+<h1 class="page-title">Início</h1>
+
+@if (_agenda is null)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    @if (_last is not null)
+    {
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="@($"projects/{_last.Id}")" Class="mb-4">
+            Abrir quadro de @_last.Name
+        </MudButton>
+    }
+
+    @foreach (var (title, tasks) in new[] { ("Atrasadas", _agenda.Overdue), ("Hoje", _agenda.Today) })
+    {
+        <section class="agenda">
+            <h2>@title (@tasks.Count)</h2>
+            @if (tasks.Count == 0)
+            {
+                <p class="text-secondary">Nada por aqui.</p>
+            }
+            <ul>
+                @foreach (var task in tasks)
+                {
+                    <li class="task-card @Ui.Css(task.Priority)">
+                        <a href="@($"projects/{task.ProjectId}?task={task.Id}")">@task.Title</a>
+                        <span class="task-meta">@task.ProjectName · @Ui.Label(task.Priority) · @task.DueDate?.ToString("dd/MM")</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+}
+
+@code {
+    private Agenda? _agenda;
+    private ProjectDto? _last;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _agenda = await Tasks.GetAgendaAsync();
+        _last = await Projects.GetLastOpenedAsync();
+    }
+}

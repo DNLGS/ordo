@@ -1,0 +1,80 @@
+@page "/Account/Register"
+@inject UserManager<IdentityUser> Users
+@inject SignInManager<IdentityUser> SignIn
+@inject RegistrationGate Registration
+@inject NavigationManager Navigation
+
+<PageTitle>Criar conta · Ordo</PageTitle>
+
+<h1>Criar sua conta</h1>
+
+@if (_open)
+{
+    @foreach (var error in _errors)
+    {
+        <p class="account-error" role="alert">@error</p>
+    }
+
+    <EditForm Model="Input" method="post" OnValidSubmit="RegisterAsync" FormName="register">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="account-error" role="alert" />
+        <label for="email">E-mail</label>
+        <InputText id="email" @bind-Value="Input.Email" type="email" autocomplete="username" />
+        <label for="password">Senha (mínimo 8, com maiúscula, minúscula, número e símbolo)</label>
+        <InputText id="password" @bind-Value="Input.Password" type="password" autocomplete="new-password" />
+        <label for="confirm">Confirme a senha</label>
+        <InputText id="confirm" @bind-Value="Input.Confirmation" type="password" autocomplete="new-password" />
+        <button type="submit">Criar conta</button>
+    </EditForm>
+}
+else
+{
+    <p>O cadastro está encerrado: este sistema já tem um usuário.</p>
+    <p><a href="Account/Login">Entrar</a></p>
+}
+
+@code {
+    private bool _open;
+    private IReadOnlyList<string> _errors = [];
+
+    [SupplyParameterFromForm]
+    private RegisterInput Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        _open = await Registration.IsOpenAsync();
+    }
+
+    private async Task RegisterAsync()
+    {
+        // Checked again here: the POST must not rely on what the GET showed.
+        if (!await Registration.IsOpenAsync()) return;
+
+        var user = new IdentityUser { UserName = Input.Email, Email = Input.Email };
+        var result = await Users.CreateAsync(user, Input.Password);
+        if (!result.Succeeded)
+        {
+            _errors = [.. result.Errors.Select(e => e.Code.StartsWith("Password")
+                ? "A senha não atende aos requisitos."
+                : "Não foi possível criar a conta. Confira o e-mail.").Distinct()];
+            return;
+        }
+
+        await SignIn.SignInAsync(user, isPersistent: false);
+        Navigation.NavigateTo("/");
+    }
+
+    private sealed class RegisterInput
+    {
+        [Required(ErrorMessage = "Informe o e-mail.")]
+        [EmailAddress(ErrorMessage = "E-mail inválido.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Informe a senha.")]
+        public string Password { get; set; } = "";
+
+        [Compare(nameof(Password), ErrorMessage = "As senhas não conferem.")]
+        public string Confirmation { get; set; } = "";
+    }
+}
